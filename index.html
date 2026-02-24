@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>30年贷款 · 提前还款计算器 (等额本息/本金)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: #f5f7fb;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .card {
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0, 10, 30, 0.08);
+            padding: 28px 24px;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 500;
+            margin: 0 0 8px 0;
+            color: #0b1b33;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        h1 small {
+            font-size: 0.9rem;
+            font-weight: 400;
+            background: #eef2f9;
+            color: #2d4b7c;
+            padding: 4px 12px;
+            border-radius: 40px;
+            margin-left: 12px;
+        }
+        .sub {
+            color: #4a5b7a;
+            margin-top: 0;
+            margin-bottom: 28px;
+            border-left: 4px solid #b2c9ff;
+            padding-left: 18px;
+            font-size: 0.95rem;
+        }
+        .panel {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 24px;
+        }
+        @media (max-width: 700px) {
+            .panel { grid-template-columns: 1fr; }
+        }
+        .input-box {
+            background: #f9fafd;
+            border-radius: 22px;
+            padding: 24px 22px;
+            border: 1px solid #e6ecf4;
+        }
+        .param-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 8px;
+        }
+        .param-row label {
+            width: 110px;
+            font-weight: 500;
+            color: #1f2a44;
+            font-size: 0.95rem;
+        }
+        .param-row input, .param-row select {
+            flex: 1 1 200px;
+            padding: 12px 16px;
+            border: 1px solid #cfddee;
+            border-radius: 60px;
+            background: white;
+            font-size: 1rem;
+            transition: 0.15s;
+            outline: none;
+        }
+        .param-row input:focus, .param-row select:focus {
+            border-color: #3d6eff;
+            box-shadow: 0 0 0 3px rgba(61, 110, 255, 0.15);
+        }
+        .param-row .unit {
+            color: #64748b;
+            font-size: 0.9rem;
+            width: 40px;
+        }
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, #d7e0eb, transparent);
+            margin: 24px 0 18px 0;
+        }
+        .method-group {
+            display: flex;
+            gap: 18px;
+            margin: 18px 0 14px 0;
+            flex-wrap: wrap;
+        }
+        .method-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 8px 18px 8px 12px;
+            border-radius: 40px;
+            border: 1px solid #cdddec;
+            cursor: pointer;
+        }
+        .method-option.selected {
+            border-color: #3d6eff;
+            background: #ecf2ff;
+        }
+        input[type="radio"] {
+            accent-color: #3d6eff;
+            width: 18px;
+            height: 18px;
+            margin: 0;
+        }
+        .btn-calc {
+            background: #0b1b33;
+            color: white;
+            border: none;
+            border-radius: 60px;
+            padding: 16px 28px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+            box-shadow: 0 8px 20px rgba(11, 27, 51, 0.2);
+        }
+        .btn-calc:hover {
+            background: #1f3370;
+            transform: translateY(-2px);
+        }
+        .result-box {
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 20px;
+            border: 1px solid #e6ecf4;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.02);
+            max-height: 550px;
+            overflow-y: auto;
+        }
+        .result-box h2 {
+            font-size: 1.4rem;
+            font-weight: 450;
+            margin: 0 0 16px 0;
+            color: #13213c;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .summary-grid {
+            background: #f2f6fd;
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 24px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .summary-item {
+            background: white;
+            border-radius: 18px;
+            padding: 12px 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .summary-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #5d708b;
+        }
+        .summary-value {
+            font-size: 1.4rem;
+            font-weight: 550;
+            color: #0b1b33;
+            line-height: 1.3;
+            word-break: break-word;
+        }
+        .summary-value small {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #52658a;
+        }
+        .amort-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+        .amort-table th {
+            text-align: right;
+            background: #eef3fc;
+            padding: 12px 6px;
+            color: #1d2f50;
+            font-weight: 500;
+            position: sticky;
+            top: 0;
+            background: #eef3fc;
+        }
+        .amort-table td {
+            text-align: right;
+            padding: 8px 6px;
+            border-bottom: 1px solid #e2eaf2;
+        }
+        .amort-table tr:last-child td {
+            border-bottom: none;
+        }
+        .month-highlight {
+            background: #f9f3da;
+            font-weight: 500;
+        }
+        .info-note {
+            background: #eef6ff;
+            border-radius: 16px;
+            padding: 12px 18px;
+            font-size: 0.85rem;
+            color: #1c3f6e;
+            margin: 20px 0 8px;
+        }
+        .footnote {
+            color: #5f7397;
+            font-size: 0.8rem;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>
+        📆 长期贷款 · 提前还款分析
+        <small>30年可调</small>
+    </h1>
+    <div class="sub">支持任意年限 · 等额本息/本金 · 提前还款时点已还本金&利息</div>
+
+    <div class="panel">
+        <!-- 左侧输入区 -->
+        <div class="input-box">
+            <div class="param-row">
+                <label>💰 贷款总额</label>
+                <input type="number" id="amount" value="1000000" step="10000" min="1">
+                <span class="unit">元</span>
+            </div>
+            <div class="param-row">
+                <label>📅 贷款期限</label>
+                <input type="number" id="years" value="30" min="1" max="50" step="1">
+                <span class="unit">年</span>
+            </div>
+            <div class="param-row">
+                <label>📊 年利率</label>
+                <input type="number" id="rate" value="4.2" step="0.05" min="0.1" max="20">
+                <span class="unit">%</span>
+            </div>
+
+            <div class="divider"></div>
+
+            <div style="font-weight:500; color:#1f2a44; margin-bottom:12px;">⚡ 还款方式</div>
+            <div class="method-group">
+                <label class="method-option" id="labelEqualInstallment">
+                    <input type="radio" name="method" value="equal-installment" id="equalInstallment" checked> 等额本息
+                </label>
+                <label class="method-option" id="labelEqualPrincipal">
+                    <input type="radio" name="method" value="equal-principal" id="equalPrincipal"> 等额本金
+                </label>
+            </div>
+
+            <div class="param-row" style="margin-top:20px;">
+                <label>⏱️ 提前还款时间</label>
+                <input type="number" id="prepayMonth" value="120" min="1" max="600" step="1">
+                <span class="unit">月</span>
+            </div>
+            <div style="font-size:0.85rem; color:#4f658d; margin: -8px 0 16px 110px;">* 在第几个月末提前还款 (1~总月数)</div>
+
+            <button class="btn-calc" id="calculateBtn">📋 计算并查看已还本金/利息</button>
+
+            <div class="info-note">
+                ⚠️ 计算结果不包含提前还款违约金/手续费，仅展示到该时点已偿还部分。利率手动输入，实时计算。
+            </div>
+        </div>
+
+        <!-- 右侧结果区 -->
+        <div class="result-box" id="resultPanel">
+            <h2>📋 已还本金 & 利息</h2>
+            <div id="resultContent">
+                <!-- 动态填充结果 -->
+                <div style="color:#8799bb; text-align:center; padding:30px 0;">输入参数后点击计算</div>
+            </div>
+        </div>
+    </div>
+    <div class="footnote">
+        🧮 基于等额本息/等额本金标准公式 [citation:2][citation:6] · 纯前端静态页 · 可部署在 Gitee Pages
+    </div>
+</div>
+
+<script>
+    (function() {
+        // 获取DOM元素
+        const amountInput = document.getElementById('amount');
+        const yearsInput = document.getElementById('years');
+        const rateInput = document.getElementById('rate');
+        const prepayMonthInput = document.getElementById('prepayMonth');
+        const radioEqualInstallment = document.getElementById('equalInstallment');
+        const radioEqualPrincipal = document.getElementById('equalPrincipal');
+        const calcBtn = document.getElementById('calculateBtn');
+        const resultContent = document.getElementById('resultContent');
+
+        // 辅助: 格式化数字
+        function formatMoney(value) {
+            return value.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        }
+
+        // 计算核心逻辑
+        function computeLoan() {
+            // 读取原始值
+            let principal = parseFloat(amountInput.value) || 1000000;
+            let years = parseFloat(yearsInput.value) || 30;
+            let annualRate = parseFloat(rateInput.value) || 4.2;
+            let prepayMonth = parseInt(prepayMonthInput.value, 10);
+
+            // 边界修正
+            const totalMonths = years * 12;
+            if (prepayMonth < 1) prepayMonth = 1;
+            if (prepayMonth > totalMonths) prepayMonth = totalMonths;
+
+            const monthlyRate = annualRate / 100 / 12;
+
+            // 获取还款方式
+            const isEqualInstallment = radioEqualInstallment.checked;  // true = 等额本息
+
+            // 存储每月明细 (模拟到prepayMonth即可)
+            let paidPrincipal = 0;      // 已还本金总额 (截止prepayMonth)
+            let paidInterest = 0;        // 已还利息总额 (截止prepayMonth)
+
+            // 等额本息
+            if (isEqualInstallment) {
+                // 公式: 月供 = P * r * (1+r)^n / [(1+r)^n - 1]
+                if (monthlyRate === 0) {
+                    // 零利率特殊处理
+                    const monthlyPrincipal = principal / totalMonths;
+                    paidPrincipal = monthlyPrincipal * prepayMonth;
+                    paidInterest = 0;
+                } else {
+                    const compound = Math.pow(1 + monthlyRate, totalMonths);
+                    const monthlyPayment = principal * monthlyRate * compound / (compound - 1);
+
+                    let remaining = principal;
+                    for (let m = 1; m <= prepayMonth; m++) {
+                        const interestThisMonth = remaining * monthlyRate;
+                        const principalThisMonth = monthlyPayment - interestThisMonth;
+
+                        // 避免浮点数最后一个月微小误差
+                        if (m === prepayMonth) {
+                            paidPrincipal += principalThisMonth;
+                            paidInterest += interestThisMonth;
+                            // 但我们要的是截止该月已还累计，上面累加已经正确。
+                        } else {
+                            paidPrincipal += principalThisMonth;
+                            paidInterest += interestThisMonth;
+                            remaining -= principalThisMonth;
+                        }
+                    }
+                }
+            } else {
+                // 等额本金
+                const monthlyPrincipalBase = principal / totalMonths;  // 每月固定还本
+                let remaining = principal;
+                for (let m = 1; m <= prepayMonth; m++) {
+                    const interestThisMonth = remaining * monthlyRate;
+                    const principalThisMonth = monthlyPrincipalBase;   // 等额本金每月还本相同
+
+                    paidPrincipal += principalThisMonth;
+                    paidInterest += interestThisMonth;
+                    remaining -= principalThisMonth;
+                }
+                // 处理最后一个月可能因剩余本金不足？但等额本金每月还本固定，不会不足。剩余可以负? 不会。
+            }
+
+            // 防止极微小负值或舍入误差
+            paidPrincipal = Math.max(0, paidPrincipal);
+            paidInterest = Math.max(0, paidInterest);
+
+            // 剩余本金 (仅展示)
+            let remainingPrincipal = principal - paidPrincipal;
+            if (remainingPrincipal < 0) remainingPrincipal = 0;
+
+            // 总还款额
+            const totalPaid = paidPrincipal + paidInterest;
+
+            // 生成表格细节: 再走一遍用来做表格行（最多展示行数限定，如果prepayMonth太大只展示最后几行+首行，提高性能）
+            function generateDetailRows() {
+                let rows = '';
+                const maxRows = 18; // 最多显示18行避免滚动太长
+                let startMonth = 1;
+                let endMonth = prepayMonth;
+
+                if (prepayMonth > maxRows) {
+                    startMonth = prepayMonth - maxRows + 1; 
+                }
+
+                // 重新累计一遍(或复用前面的累计, 但为了准确展示行，重新循环)
+                let tempRemaining = principal;
+                let tempPaidP = 0;
+                let tempPaidI = 0;
+                const monthlyPrincipalBaseEqPrincipal = principal / totalMonths;  // 等额本金固定
+
+                for (let m = 1; m <= prepayMonth; m++) {
+                    let interestRow, principalRow;
+                    if (isEqualInstallment) {
+                        if (monthlyRate === 0) {
+                            const zeroMonthlyP = principal / totalMonths;
+                            interestRow = 0;
+                            principalRow = zeroMonthlyP;
+                        } else {
+                            const compound = Math.pow(1 + monthlyRate, totalMonths);
+                            const monthlyPayment = principal * monthlyRate * compound / (compound - 1);
+                            interestRow = tempRemaining * monthlyRate;
+                            principalRow = monthlyPayment - interestRow;
+                        }
+                    } else {
+                        // 等额本金
+                        interestRow = tempRemaining * monthlyRate;
+                        principalRow = monthlyPrincipalBaseEqPrincipal;
+                    }
+
+                    // 防止越界
+                    if (m === prepayMonth && isEqualInstallment && monthlyRate !== 0) {
+                        // 最后一个月避免剩余本金微小调整，用剩余本金*利率
+                        if (tempRemaining < principalRow) {
+                            principalRow = tempRemaining;
+                            interestRow = tempRemaining * monthlyRate;
+                        }
+                    }
+
+                    tempPaidP += principalRow;
+                    tempPaidI += interestRow;
+                    tempRemaining -= principalRow;
+                    if (tempRemaining < 0) tempRemaining = 0;
+
+                    if (m >= startMonth) {
+                        const isLast = (m === prepayMonth);
+                        rows += `<tr class="${isLast ? 'month-highlight' : ''}">
+                            <td>${m}</td>
+                            <td>${formatMoney(principalRow)}</td>
+                            <td>${formatMoney(interestRow)}</td>
+                            <td>${formatMoney(tempPaidP)}</td>
+                            <td>${formatMoney(tempPaidI)}</td>
+                        </tr>`;
+                    }
+                }
+                return rows;
+            }
+
+            const detailRows = generateDetailRows();
+
+            // 构建展示html
+            let html = `
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-label">已还本金</div>
+                        <div class="summary-value">${formatMoney(paidPrincipal)} <small>元</small></div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">已还利息</div>
+                        <div class="summary-value">${formatMoney(paidInterest)} <small>元</small></div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">剩余本金</div>
+                        <div class="summary-value">${formatMoney(remainingPrincipal)} <small>元</small></div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">总已还款</div>
+                        <div class="summary-value">${formatMoney(totalPaid)} <small>元</small></div>
+                    </div>
+                </div>
+                <h3 style="font-size:1.1rem; margin: 0 0 10px 0;">📆 每月构成 (截止第 ${prepayMonth} 个月)</h3>
+                <table class="amort-table">
+                    <thead><tr><th>期数</th><th>还本(元)</th><th>还息(元)</th><th>累计本金</th><th>累计利息</th></tr></thead>
+                    <tbody>
+                        ${detailRows}
+                    </tbody>
+                </table>
+                <p style="font-size:0.8rem; color:#4d658a; margin-top:12px;">* 高亮行: 提前还款当月。等额本息月供相同，利息递减。所有数据均精确到分。</p>
+            `;
+            resultContent.innerHTML = html;
+        }
+
+        // 绑定事件
+        calcBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            // 同步一下prepayMonth上限
+            const years = parseFloat(yearsInput.value) || 30;
+            const totalMonths = years * 12;
+            let prepay = parseInt(prepayMonthInput.value, 10);
+            if (prepay > totalMonths) prepayMonthInput.value = totalMonths;
+            if (prepay < 1) prepayMonthInput.value = 1;
+            computeLoan();
+        });
+
+        // 页面加载计算一次默认
+        window.addEventListener('load', () => {
+            computeLoan();
+        });
+
+        // 回车也可触发表面
+        const inputs = [amountInput, yearsInput, rateInput, prepayMonthInput];
+        inputs.forEach(inp => inp.addEventListener('change', computeLoan));
+        // 单选框变化重新计算
+        radioEqualInstallment.addEventListener('change', computeLoan);
+        radioEqualPrincipal.addEventListener('change', computeLoan);
+    })();
+</script>
+<!-- 
+    部署说明: 
+    1. 在 Gitee 新建仓库, 上传本 HTML 文件 (命名为 index.html) 
+    2. 进入仓库 -> 服务 -> Gitee Pages, 选择分支启动, 即可获得公网链接 
+    3. 完全静态, 无需后端. 利率可手动输入. 公式参考等额本息/本金标准算法 [citation:2][citation:6]
+-->
+</body>
+</html>
